@@ -106,6 +106,13 @@ When booting **TrueNAS SCALE / Linux** on Coreboot + Matrox G200eW (`pci102b,053
 
 ---
 
+---
+
+## Serial Power-On Sequencing (BMC First → Host Second)
+
+- **`CONFIG_MAINBOARD_POWER_FAILURE_STATE=0` (S5 on AC):** When AC power is applied, the C204 PCH remains in S5 (`OFF`), allowing the WPCM450 BMC to boot completely first before BMC `S90power-init` powers on the host (if `bmc-power policy` is set to `always-on` or `restore`).
+- **`wait_for_bmc = 1` & `bmc_boot_timeout = 30` (`devicetree.cb`):** If the physical chassis button (`JF1 PWR_BTN#`, wired directly to PCH `PWRBTN#`) is pressed while the BMC is still booting, Coreboot pauses host POST serially until BMC `S80ipmid` initializes `/dev/ipmi-kcs1` and responds `0x55` (`Get Self Test Results`).
+
 ## Upstream Credits & License
 
 Licensed under **GNU General Public License v2.0 only (`GPL-2.0-only`)** — see `LICENSE`.

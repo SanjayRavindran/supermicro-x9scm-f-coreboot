@@ -111,7 +111,8 @@ chip northbridge/intel/sandybridge
 					device pnp 2e.17 off end	# GPIOA
 				end
 				chip drivers/ipmi
-					register "wait_for_bmc" = "0"
+					register "wait_for_bmc" = "1"
+					register "bmc_boot_timeout" = "30"
 					device pnp ca2.0 on end		# BMC KCS enabled (0x0ca2/0x0ca3, /dev/ipmi-kcs1)
 				end
 				chip superio/nuvoton/wpcm450

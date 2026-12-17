@@ -3,7 +3,7 @@ Name                           Offset     Type           Size   Comp
 cbfs_master_header             0x0        cbfs header        32 none
 cpu_microcode_blob.bin         0x80       microcode       26624 none
 fallback/romstage              0x68c0     stage          108720 none
-fallback/ramstage              0x21200    stage          119098 LZMA (263356 decompressed)
+fallback/ramstage              0x21200    stage          119093 LZMA (263420 decompressed)
 config                         0x3e3c0    raw              3513 LZMA (11567 decompressed)
 revision                       0x3f1c0    raw               762 none
 build_info                     0x3f500    raw                91 none
