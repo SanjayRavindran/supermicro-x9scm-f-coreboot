@@ -1,0 +1,15 @@
+*.bin
+*.rom
+*.fd
+*.efi
+*.img
+*.o
+*.a
+blobs/
+images/
+build/
+.config
+.config.old
+__pycache__/
+*.pyc
+.DS_Store

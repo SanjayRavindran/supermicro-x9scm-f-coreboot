@@ -1,0 +1,248 @@
+Warning: No platform specified. Output may be incomplete
+File build/coreboot.rom is 8388608 bytes
+PCH Revision: 6 series Cougar Point
+FLMAP0:    0x03040003
+  NR:      3
+  FRBA:    0x40
+  NC:      1
+  FCBA:    0x30
+FLMAP1:    0x12100206
+  ISL:     0x12
+  FPSBA:   0x100
+  NM:      2
+  FMBA:    0x60
+FLMAP2:    0x00210120
+  MSL:     0x2101
+  FMSBA:   0x200
+FLUMAP1:   0x000032f0
+  Intel ME VSCC Table Length (VTL):        50
+  Intel ME VSCC Table Base Address (VTBA): 0x000f00
+
+ME VSCC table:
+  JID0:  0x0000471f
+    SPI Component Vendor ID:            0x1f
+    SPI Component Device ID 0:          0x47
+    SPI Component Device ID 1:          0x00
+  VSCC0: 0x20152015
+    Lower Erase Opcode:                 0x20
+    Lower Write Enable on Write Status: 0x06
+    Lower Write Status Required:        No
+    Lower Write Granularity:            64 bytes
+    Lower Block / Sector Erase Size:    4KB
+    Upper Erase Opcode:                 0x20
+    Upper Write Enable on Write Status: 0x06
+    Upper Write Status Required:        No
+    Upper Write Granularity:            64 bytes
+    Upper Block / Sector Erase Size:    4KB
+  JID1:  0x001630ef
+    SPI Component Vendor ID:            0xef
+    SPI Component Device ID 0:          0x30
+    SPI Component Device ID 1:          0x16
+  VSCC1: 0x20052005
+    Lower Erase Opcode:                 0x20
+    Lower Write Enable on Write Status: 0x50
+    Lower Write Status Required:        No
+    Lower Write Granularity:            64 bytes
+    Lower Block / Sector Erase Size:    4KB
+    Upper Erase Opcode:                 0x20
+    Upper Write Enable on Write Status: 0x50
+    Upper Write Status Required:        No
+    Upper Write Granularity:            64 bytes
+    Upper Block / Sector Erase Size:    4KB
+  JID2:  0x004125bf
+    SPI Component Vendor ID:            0xbf
+    SPI Component Device ID 0:          0x25
+    SPI Component Device ID 1:          0x41
+  VSCC2: 0x20092009
+    Lower Erase Opcode:                 0x20
+    Lower Write Enable on Write Status: 0x50
+    Lower Write Status Required:        Yes
+    Lower Write Granularity:            1 bytes
+    Lower Block / Sector Erase Size:    4KB
+    Upper Erase Opcode:                 0x20
+    Upper Write Enable on Write Status: 0x50
+    Upper Write Status Required:        Yes
+    Upper Write Granularity:            1 bytes
+    Upper Block / Sector Erase Size:    4KB
+  JID3:  0x0000471f
+    SPI Component Vendor ID:            0x1f
+    SPI Component Device ID 0:          0x47
+    SPI Component Device ID 1:          0x00
+  VSCC3: 0x20152015
+    Lower Erase Opcode:                 0x20
+    Lower Write Enable on Write Status: 0x06
+    Lower Write Status Required:        No
+    Lower Write Granularity:            64 bytes
+    Lower Block / Sector Erase Size:    4KB
+    Upper Erase Opcode:                 0x20
+    Upper Write Enable on Write Status: 0x06
+    Upper Write Status Required:        No
+    Upper Write Granularity:            64 bytes
+    Upper Block / Sector Erase Size:    4KB
+  JID4:  0x0001451f
+    SPI Component Vendor ID:            0x1f
+    SPI Component Device ID 0:          0x45
+    SPI Component Device ID 1:          0x01
+  VSCC4: 0x20152015
+    Lower Erase Opcode:                 0x20
+    Lower Write Enable on Write Status: 0x06
+    Lower Write Status Required:        No
+    Lower Write Granularity:            64 bytes
+    Lower Block / Sector Erase Size:    4KB
+    Upper Erase Opcode:                 0x20
+    Upper Write Enable on Write Status: 0x06
+    Upper Write Status Required:        No
+    Upper Write Granularity:            64 bytes
+    Upper Block / Sector Erase Size:    4KB
+  JID5:  0x0000461f
+    SPI Component Vendor ID:            0x1f
+    SPI Component Device ID 0:          0x46
+    SPI Component Device ID 1:          0x00
+  VSCC5: 0x20152015
+    Lower Erase Opcode:                 0x20
+    Lower Write Enable on Write Status: 0x06
+    Lower Write Status Required:        No
+    Lower Write Granularity:            64 bytes
+    Lower Block / Sector Erase Size:    4KB
+    Upper Erase Opcode:                 0x20
+    Upper Write Enable on Write Status: 0x06
+    Upper Write Status Required:        No
+    Upper Write Granularity:            64 bytes
+    Upper Block / Sector Erase Size:    4KB
+  JID6:  0x001420c2
+    SPI Component Vendor ID:            0xc2
+    SPI Component Device ID 0:          0x20
+    SPI Component Device ID 1:          0x14
+  VSCC6: 0x20052005
+    Lower Erase Opcode:                 0x20
+    Lower Write Enable on Write Status: 0x50
+    Lower Write Status Required:        No
+    Lower Write Granularity:            64 bytes
+    Lower Block / Sector Erase Size:    4KB
+    Upper Erase Opcode:                 0x20
+    Upper Write Enable on Write Status: 0x50
+    Upper Write Status Required:        No
+    Upper Write Granularity:            64 bytes
+    Upper Block / Sector Erase Size:    4KB
+  JID7:  0x001520c2
+    SPI Component Vendor ID:            0xc2
+    SPI Component Device ID 0:          0x20
+    SPI Component Device ID 1:          0x15
+  VSCC7: 0x20052005
+    Lower Erase Opcode:                 0x20
+    Lower Write Enable on Write Status: 0x50
+    Lower Write Status Required:        No
+    Lower Write Granularity:            64 bytes
+    Lower Block / Sector Erase Size:    4KB
+    Upper Erase Opcode:                 0x20
+    Upper Write Enable on Write Status: 0x50
+    Upper Write Status Required:        No
+    Upper Write Granularity:            64 bytes
+    Upper Block / Sector Erase Size:    4KB
+
+OEM Section:
+00: 1f 47 00 00 15 20 15 20 ef 30 16 00 05 20 05 20
+10: bf 25 41 00 09 20 09 20 1f 47 00 00 15 20 15 20
+20: 1f 45 01 00 15 20 15 20 1f 46 00 00 15 20 15 20
+30: c2 20 14 00 05 20 05 20 c2 20 15 00 05 20 05 20
+
+Found Region Section
+FLREG0:    0x000f0000
+  Flash Region 0 (Flash Descriptor): 00000000 - 0000ffff 
+FLREG1:    0x07ff0400
+  Flash Region 1 (BIOS): 00400000 - 007fffff 
+FLREG2:    0x03ff0030
+  Flash Region 2 (Intel ME): 00030000 - 003fffff 
+FLREG3:    0x002f0010
+  Flash Region 3 (GbE): 00010000 - 0002ffff 
+FLREG4:    0x00000fff
+  Flash Region 4 (Platform Data): 00fff000 - 00000fff (unused)
+
+Found Component Section
+FLCOMP     0x09300024
+  Dual Output Fast Read Support:       not supported
+  Read ID/Read Status Clock Frequency: 33MHz
+  Write/Erase Clock Frequency:         33MHz
+  Fast Read Clock Frequency:           33MHz
+  Fast Read Support:                   supported
+  Read Clock Frequency:                20MHz
+  Component 2 Density:                 8MB
+  Component 1 Density:                 8MB
+FLILL      0x00000000
+  Invalid Instruction 3: 0x00
+  Invalid Instruction 2: 0x00
+  Invalid Instruction 1: 0x00
+  Invalid Instruction 0: 0x00
+FLPB       0x00000000
+  Flash Partition Boundary Address: 0x000000
+
+Found PCH Strap Section
+PCHSTRP0  : 0x0030d782
+PCHSTRP1  : 0x0000010f
+PCHSTRP2  : 0x91000000
+PCHSTRP3  : 0x89000000
+PCHSTRP4  : 0x00c8e102
+PCHSTRP5  : 0x00000000
+PCHSTRP6  : 0x00000000
+PCHSTRP7  : 0x00000000
+PCHSTRP8  : 0x00000000
+PCHSTRP9  : 0x70400d83
+PCHSTRP10 : 0x00000084
+PCHSTRP11 : 0x00000096
+PCHSTRP12 : 0x00000000
+PCHSTRP13 : 0x00000000
+PCHSTRP14 : 0x00000000
+PCHSTRP15 : 0x0000037e
+PCHSTRP16 : 0x00000000
+PCHSTRP17 : 0x00000002
+AltMeDisable bit is set
+
+Found Master Section
+FLMSTR1:   0xffff0000 (Host CPU/BIOS)
+  Platform Data Region Write Access: enabled
+  GbE Region Write Access:           enabled
+  Intel ME Region Write Access:      enabled
+  Host CPU/BIOS Region Write Access: enabled
+  Flash Descriptor Write Access:     enabled
+  Platform Data Region Read Access:  enabled
+  GbE Region Read Access:            enabled
+  Intel ME Region Read Access:       enabled
+  Host CPU/BIOS Region Read Access:  enabled
+  Flash Descriptor Read Access:      enabled
+  Requester ID:                      0x0000
+
+FLMSTR2:   0xffff0000 (Intel ME)
+  Platform Data Region Write Access: enabled
+  GbE Region Write Access:           enabled
+  Intel ME Region Write Access:      enabled
+  Host CPU/BIOS Region Write Access: enabled
+  Flash Descriptor Write Access:     enabled
+  Platform Data Region Read Access:  enabled
+  GbE Region Read Access:            enabled
+  Intel ME Region Read Access:       enabled
+  Host CPU/BIOS Region Read Access:  enabled
+  Flash Descriptor Read Access:      enabled
+  Requester ID:                      0x0000
+
+FLMSTR3:   0x08080118 (GbE)
+  Platform Data Region Write Access: disabled
+  GbE Region Write Access:           enabled
+  Intel ME Region Write Access:      disabled
+  Host CPU/BIOS Region Write Access: disabled
+  Flash Descriptor Write Access:     disabled
+  Platform Data Region Read Access:  disabled
+  GbE Region Read Access:            enabled
+  Intel ME Region Read Access:       disabled
+  Host CPU/BIOS Region Read Access:  disabled
+  Flash Descriptor Read Access:      disabled
+  Requester ID:                      0x0118
+
+Found Processor Strap Section
+????:      0x00000000
+????:      0xffffffff
+????:      0xffffffff
+????:      0xffffffff
+????:      0xffffffff
+????:      0xffffffff
+????:      0xffffffff
+????:      0xffffffff

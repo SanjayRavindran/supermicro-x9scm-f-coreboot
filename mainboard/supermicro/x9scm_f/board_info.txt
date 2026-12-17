@@ -1,0 +1,7 @@
+Category: server
+Board URL: https://www.supermicro.com/products/motherboard/Xeon/C202_C204/X9SCM-F.cfm
+ROM package: SOIC-8
+ROM protocol: SPI
+ROM socketed: n
+Flashrom support: y
+Release year: 2011

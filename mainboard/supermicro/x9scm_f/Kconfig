@@ -1,0 +1,40 @@
+## SPDX-License-Identifier: GPL-2.0-only
+
+if BOARD_SUPERMICRO_X9SCM_F
+
+config BOARD_SPECIFIC_OPTIONS
+	def_bool y
+	select BOARD_ROMSIZE_KB_8192
+	select HAVE_ACPI_TABLES
+	select HAVE_ACPI_RESUME
+	select NORTHBRIDGE_INTEL_SANDYBRIDGE
+	select USE_NATIVE_RAMINIT
+	select RAMINIT_ENABLE_ECC
+	select SERIRQ_CONTINUOUS_MODE
+	select SOUTHBRIDGE_INTEL_BD82X6X
+	select SUPERIO_NUVOTON_COMMON_COM_A
+	select SUPERIO_NUVOTON_NCT6776
+	select SUPERIO_NUVOTON_WPCM450
+	select MAINBOARD_USES_IFD_GBE_REGION
+	select IPMI_KCS
+	select DRIVERS_OPTION_CFR_ENABLED if PAYLOAD_EDK2 && SMMSTORE
+
+config MAINBOARD_DIR
+	default "supermicro/x9scm_f"
+
+config MAINBOARD_PART_NUMBER
+	default "X9SCM-F"
+
+config USBDEBUG_HCD_INDEX
+	int
+	default 1
+
+config VGA_BIOS_ID
+	string
+	depends on VGA_BIOS
+	default "102b,0532"
+
+config CBFS_SIZE
+	default 0x400000
+
+endif

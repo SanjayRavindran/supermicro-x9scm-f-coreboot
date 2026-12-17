@@ -1,0 +1,108 @@
+diff --git a/src/boot.c b/src/boot.c
+index 5c37dafd..e2f730c3 100644
+--- a/src/boot.c
++++ b/src/boot.c
+@@ -8,6 +8,7 @@
+ #include "block.h" // struct drive_s
+ #include "bregs.h" // struct bregs
+ #include "config.h" // CONFIG_*
++#include "e820map.h" // e820_list
+ #include "fw/paravirt.h" // qemu_cfg_show_boot_menu
+ #include "hw/pci.h" // pci_bdf_to_*
+ #include "hw/pcidevice.h" // struct pci_device
+@@ -21,6 +22,7 @@
+ #include "string.h" // memset
+ #include "util.h" // irqtimer_calc
+ #include "tcgbios.h" // tpm_*
++#include "x86.h" // cpuid
+ 
+ /****************************************************************
+  * Helper search functions
+@@ -690,12 +692,87 @@ static const char menuchars[] = {
+     'u', 'v', 'w', 'x', 'y', 'z'
+ };
+ 
++static const char *
++pci_class_tag(u16 class_code)
++{
++    switch (class_code >> 8) {
++    case 0x01: return "Storage";
++    case 0x02: return "Network";
++    case 0x03: return "Display";
++    case 0x04: return "Multimedia";
++    case 0x0c: return (class_code & 0xff) == 0x03 ? "USB" : "Serial";
++    default:   return "PCI";
++    }
++}
++
++static void
++print_system_hardware_summary(void)
++{
++    u32 max_ext = 0, eax, ebx, ecx, edx;
++    char brand[49];
++    brand[0] = '\0';
++    cpuid(0x80000000u, &max_ext, &ebx, &ecx, &edx);
++    if (max_ext >= 0x80000004u) {
++        u32 *words = (u32 *)brand;
++        int i;
++        for (i = 0; i < 3; i++) {
++            cpuid(0x80000002u + i, &words[i*4], &words[i*4+1],
++                  &words[i*4+2], &words[i*4+3]);
++        }
++        brand[48] = '\0';
++    }
++    const char *b = brand;
++    while (*b == ' ')
++        b++;
++
++    u64 total_ram = 0;
++    int i;
++    for (i = 0; i < e820_count; i++) {
++        if (e820_list[i].type == E820_RAM)
++            total_ram += e820_list[i].size;
++    }
++    u32 ram_mib = (u32)(total_ram >> 20);
++
++    printf("\n=== Supermicro X9SCM-F | coreboot + SeaBIOS ===\n");
++    printf("CPU: %s (%u threads)\n", *b ? b : "x86 CPU", MaxCountCPUs);
++    printf("RAM: %u MiB usable (E820)\n", ram_mib);
++
++    int bridges = 0, devs = 0;
++    struct pci_device *pci;
++    printf("PCI/PCIe Devices:\n");
++    foreachpci(pci) {
++        if ((pci->class >> 8) == 0x06) {
++            bridges++;
++            continue;
++        }
++        devs++;
++        printf("  %02x:%02x.%x [%04x:%04x] %s\n",
++               pci_bdf_to_bus(pci->bdf), pci_bdf_to_dev(pci->bdf),
++               pci_bdf_to_fn(pci->bdf), pci->vendor, pci->device,
++               pci_class_tag(pci->class));
++    }
++    printf("  (%d functional devices, %d host/PCI bridges)\n", devs, bridges);
++
++    printf("Boot Devices:\n");
++    int idx = 1;
++    struct bootentry_s *pos;
++    hlist_for_each_entry(pos, &BootList, node) {
++        char desc[77];
++        printf("  %d. %s\n", idx++, strtcpy(desc, pos->description, ARRAY_SIZE(desc)));
++    }
++    if (idx == 1)
++        printf("  (none detected)\n");
++    printf("Note: Press ESC for boot menu (includes img/coreinfo)\n");
++}
++
+ // Show IPL option menu.
+ void
+ interactive_bootmenu(void)
+ {
+     if (! CONFIG_BOOTMENU)
+         return;
++    wait_threads();
++    print_system_hardware_summary();
+     int show_boot_menu = romfile_loadint("etc/show-boot-menu", 1);
+     if (!show_boot_menu)
+         return;

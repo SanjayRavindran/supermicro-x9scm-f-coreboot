@@ -1,0 +1,132 @@
+chip northbridge/intel/sandybridge
+	register "spd_addresses" = "{0x50, 0x51, 0x52, 0x53}"
+	device domain 0 on
+		subsystemid 0x15d9 0x0624 inherit
+		device ref host_bridge on  end # Host bridge
+		device ref peg10 on  end # Slot 7: PCIe 3.0/2.0 x8 (CPU)
+		device ref peg11 on  end # Slot 6: PCIe 3.0/2.0 x8 (CPU)
+		device ref igd off end # No iGPU on Xeon E3-1280 V2 / C204
+		device ref peg60 on  end # Slot 5: PCIe 2.0 x4 in x8 (X9SCM-F specific)
+		chip southbridge/intel/bd82x6x # Intel C204 (Cougar Point Server PCH)
+			register "gen1_dec" = "LPC_IO(0xa00, 0x100)"  # NCT6776F HWM/GPIO (0x0a00-0x0aff)
+			register "gen2_dec" = "LPC_IO(0x1600, 0x100)" # WPCM450 SuperIO (0x1600-0x16ff)
+			register "gen3_dec" = "LPC_IO(0xca0, 0x4)"    # IPMI KCS (0x0ca0-0x0ca3)
+			register "gen4_dec" = "LPC_IO(0x3e0, 0x20)"   # WPCM450 COM3 SOL (0x03e0-0x03ff)
+			register "pcie_port_coalesce" = "true"
+			register "sata_interface_speed_support" = "0x3"
+			register "sata_port_map" = "0x3f" # I-SATA 0/1 (SATA-III), I-SATA 2..5 (SATA-II)
+			register "spi_lvscc" = "0x2005"
+			register "spi_uvscc" = "0x2005"
+			register "gpe0_en" = "0x00002a00" # PME_B0_EN (82579LM), PME_EN, PCI_EXP_EN (82574L WoL)
+
+			# Desktop/Server current tuning (1 = USBIR_TXRX_GAIN_DEFAULT)
+			register "usb_port_config" = "{
+				{ 1, 1, 0 },	/* USB0  Backpanel (EHCI1) */
+				{ 1, 1, 0 },	/* USB1  Backpanel (EHCI1) */
+				{ 1, 1, 1 },	/* USB2  Front Header (EHCI1) */
+				{ 1, 1, 1 },	/* USB3  Front Header (EHCI1) */
+				{ 1, 1, 2 },	/* USB4  Front Header (EHCI1) */
+				{ 1, 1, 2 },	/* USB5  Front Header (EHCI1) */
+				{ 1, 1, 3 },	/* USB6  EHCI1 RMH */
+				{ 1, 1, 3 },	/* USB7  BMC Virtual Media / HID */
+				{ 1, 1, 4 },	/* USB8  EHCI2 */
+				{ 1, 1, 4 },	/* USB9  EHCI2 */
+				{ 1, 1, 6 },	/* USB10 EHCI2 */
+				{ 1, 1, 5 },	/* USB11 Internal Type-A */
+				{ 1, 1, 5 },	/* USB12 Front Header */
+				{ 1, 1, 6 }	/* USB13 Front Header */
+			}"
+
+			device ref mei1 off end # Management Engine Interface 1
+			device ref mei2 off end # Management Engine Interface 2
+			device ref me_ide_r off end # Management Engine IDE-R
+			device ref me_kt off end # Management Engine KT
+			device ref gbe on	# LAN2: Intel 82579LM PCH PHY
+				subsystemid 0x15d9 0x1502
+			end
+			device ref ehci2 on  end # USB2 EHCI #2
+			device ref hda off end # High Definition Audio (unpopulated)
+			device ref pcie_rp1 on  end # Slot 4: PCIe 2.0 x4 in x8 (PCHSTRP9 x4)
+			device ref pcie_rp2 off end # Bundled into RP1 x4
+			device ref pcie_rp3 off end # Bundled into RP1 x4
+			device ref pcie_rp4 off end # Bundled into RP1 x4
+			device ref pcie_rp5 on	# LAN1: Discrete Intel 82574L
+				device pci 00.0 on end
+			end
+			device ref pcie_rp6 off end
+			device ref pcie_rp7 off end # Unpopulated on X9SCM-F
+			device ref pcie_rp8 off end
+			device ref ehci1 on  end # USB2 EHCI #1
+			device ref pci_bridge on      # PCI32 bridge -> BMC Matrox
+				device pci 03.0 on end # Matrox G200eW (102b:0532)
+			end
+			device ref lpc on	# C204 LPC bridge
+				chip superio/nuvoton/nct6776
+					device pnp 2e.0 off end		# Floppy
+					device pnp 2e.1 off end		# Parallel port
+					device pnp 2e.2 on		# COM1 (Backpanel RS-232)
+						io 0x60 = 0x3f8
+						irq 0x70 = 4
+					end
+					device pnp 2e.3 on		# COM2 (Front Header)
+						io 0x60 = 0x2f8
+						irq 0x70 = 3
+					end
+					device pnp 2e.5 on		# PS/2 Keyboard/Mouse
+						io 0x60 = 0x060
+						io 0x62	= 0x064
+						irq 0x70 = 1
+						irq 0x72 = 12
+					end
+					device pnp 2e.6 off end		# CIR
+					device pnp 2e.7 off end		# GPIO6
+					device pnp 2e.107 off end	# GPIO7
+					device pnp 2e.207 off end	# GPIO8
+					device pnp 2e.307 off end	# GPIO9
+					device pnp 2e.8 off end		# WDT
+					device pnp 2e.108 on end	# GPIO0
+					device pnp 2e.208 off end	# GPIOA
+					device pnp 2e.308 on		# GPIOBASE
+						io 0x60 = 0xa80
+					end
+					device pnp 2e.109 off end	# GPIO1
+					device pnp 2e.209 on		# GPIO2
+					end
+					device pnp 2e.309 on		# GPIO3
+					end
+					device pnp 2e.409 off end	# GPIO4
+					device pnp 2e.509 off end	# GPIO5
+					device pnp 2e.609 off end	# GPIO6
+					device pnp 2e.709 off end	# GPIO7
+					device pnp 2e.a off end		# ACPI
+					device pnp 2e.b on		# HWM, front panel LED
+						io 0x60 = 0xa30
+						io 0x62 = 0
+					end
+					device pnp 2e.d off end		# VID
+					device pnp 2e.e off end		# CIR WAKE-UP
+					device pnp 2e.f off end		# GPIO
+					device pnp 2e.14 off end	# SVID
+					device pnp 2e.16 off end	# Deep sleep
+					device pnp 2e.17 off end	# GPIOA
+				end
+				chip drivers/ipmi
+					register "wait_for_bmc" = "0"
+					device pnp ca2.0 on end		# BMC KCS enabled (0x0ca2/0x0ca3, /dev/ipmi-kcs1)
+				end
+				chip superio/nuvoton/wpcm450
+					device pnp 164e.2 on		# BMC SOL COM3
+						io 0x60 = 0x03e8
+						irq 0x70 = 10
+					end
+					device pnp 164e.3 off end
+					device pnp 164e.6 off end
+				end
+			end
+			device ref sata1 on  end # C204 AHCI SATA (I-SATA 0..5)
+			device ref smbus on  end # C204 SMBus
+			device ref sata2 off end # Secondary IDE
+			device ref thermal off end # Thermal
+		end
+	end
+end
