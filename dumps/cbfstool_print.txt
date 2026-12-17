@@ -3,15 +3,15 @@ Name                           Offset     Type           Size   Comp
 cbfs_master_header             0x0        cbfs header        32 none
 cpu_microcode_blob.bin         0x80       microcode       26624 none
 fallback/romstage              0x68c0     stage          108720 none
-fallback/ramstage              0x21200    stage          119003 LZMA (263292 decompressed)
-config                         0x3e340    raw              3533 LZMA (11625 decompressed)
-revision                       0x3f140    raw               768 none
-build_info                     0x3f480    raw                91 none
-fallback/dsdt.aml              0x3f500    raw             12032 none
-pci102b,0532.rom               0x42440    optionrom       32768 none
-fallback/postcar               0x4a480    stage           23976 none
-fallback/payload               0x50280    simple elf    1605869 none
-efi/logo.bmp                   0x1d83c0   raw            150454 none
-efi/ipxe.efi                   0x1fcfc0   raw            340144 LZMA (844288 decompressed)
-(empty)                        0x2500c0   null          1380068 none
+fallback/ramstage              0x21200    stage          119098 LZMA (263356 decompressed)
+config                         0x3e3c0    raw              3513 LZMA (11567 decompressed)
+revision                       0x3f1c0    raw               762 none
+build_info                     0x3f500    raw                91 none
+fallback/dsdt.aml              0x3f580    raw             12032 none
+pci102b,0532.rom               0x424c0    optionrom       32768 none
+fallback/postcar               0x4a500    stage           23976 none
+fallback/payload               0x50300    simple elf    1605869 none
+efi/logo.bmp                   0x1d8440   raw            150454 none
+efi/ipxe.efi                   0x1fd040   raw            340144 LZMA (844288 decompressed)
+(empty)                        0x250140   null          1379940 none
 bootblock                      0x3a0fc0   bootblock       57344 none
