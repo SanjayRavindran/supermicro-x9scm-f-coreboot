@@ -121,3 +121,19 @@ Built on upstream open-source work by:
 - **Coreboot** project & `supermicro/x9scl` / Cougar Point (`bd82x6x`) / Sandy Bridge (`northbridge/intel/sandybridge`) contributors
 - **Tianocore EDK2** & **MrChromebox** UEFIPayload maintainers
 - **iPXE** & **`me_cleaner`** (Nicola Corna, inspection tool)
+
+## Feature Parity & Automated CI (Cross-Board Sync)
+
+Aligned with the ASRock H61M-S1 PLUS, ASUS P8C WS, and ASUS Z97-A Coreboot ports (while keeping **zero proprietary blobs** in Git and preserving all X9SCM-F C204 PCH hardware rules):
+
+- **Unified EDK2 Patch (`patches/0001-edk2-x9scm-f-boot-secureboot-cbfs-ipxe.patch`)**: Pins `mrchromebox/edk2@f248a68be` with `Delete`-key USB Boot Menu + 30s idle-timeout `BdsSetConsoleMode (FALSE)` fix, GRUB `fwsetup` CF9 reset fix, Secure Boot (`Pkcs7VerifyDxe`/`RngDxe`/`Hash2DxeCrypto`), NVMe DXE, and `CbfsPayloadAssetsDxe` CBFS iPXE loading.
+- **Pinned HTTPS CBFS iPXE (`scripts/build_ipxe.sh`)**: Builds `ipxe-full.efi` from pinned `7c39c04a537c` (`DOWNLOAD_PROTO_HTTPS`, `IMAGE_TRUST_CMD`, `PING/NSLOOKUP/REBOOT/POWEROFF/NTP/CERT`, `#undef CONSOLE_SERIAL`), injected into CBFS as `efi/ipxe.efi` (LZMA).
+- **Kconfig Parity (`configs/x9scm_f_uefi_defconfig` & `configs/x9scm_f_uefi_ci_defconfig`)**: Adds `CONFIG_EDK2_USE_LAPIC_TIMER=y` + `PcdFSBClock=100000000`, `CONFIG_ALWAYS_ALLOW_ABOVE_4G_ALLOCATION=y`, `CONFIG_PCIEXP_SUPPORT_RESIZABLE_BARS=y` (`34`-bit), `CONFIG_PCIEXP_LANE_ERR_STAT_CLEAR=y`, `CONFIG_TIMESTAMPS_ON_CONSOLE=y`, `CONFIG_CONSOLE_CBMEM_BUFFER_SIZE=0x40000`, `CONFIG_PRERAM_CBMEM_CONSOLE_SIZE=0x4000`, and `CONFIG_NO_STAGE_CACHE=y`. Preserves ECC, `IPMI_KCS` (`wait_for_bmc=1`), `WPCM450 SOL`, `COM1 0x3f8`, Matrox `102b:0532` VESA→GOP, `BOOTMEDIA_LOCK_NONE`, `SMMSTORE`, and `PCIEXP_ASPM=n`.
+- **Reproducible Build & CI (`scripts/build.sh`, `.github/workflows/coreboot-release.yml`)**: Runs the 10-module `UEFIPAYLOAD.txt` audit, verifies CBFS & `.config` invariants (including rejecting any `0x0a35`/`0x0a36` writes in `early_init.c`), and runs blob-free GitHub Actions builds on `main` pushes and bi-monthly `1st/15th` schedules (`actions/checkout@v7`, `upload-artifact@v7`, `download-artifact@v8`).
+
+### Local Full-ROM Build (With User-Extracted Blobs)
+Place your legally extracted `descriptor.bin`, `me.bin`, `gbe.bin`, and `pci102b,0532.rom` in `blobs/` (gitignored), then run:
+```bash
+COREBOOT_DIR=/path/to/coreboot IPXE_OUT_DIR=/tmp/x9-ipxe bash scripts/build_ipxe.sh
+COREBOOT_DIR=/path/to/coreboot IPXE_EFI_FILE=/tmp/x9-ipxe/ipxe-full.efi bash scripts/build.sh
+```

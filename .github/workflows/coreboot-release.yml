@@ -1,0 +1,174 @@
+name: Coreboot Stable Release Cycle
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'mainboard/**'
+      - 'configs/**'
+      - 'patches/**'
+      - 'scripts/**'
+      - '.github/workflows/coreboot-release.yml'
+  # Coreboot targets quarterly stable releases (YY.03 / YY.06 / YY.09 / YY.12).
+  # Poll on the 1st and 15th of each month and auto-publish whenever a new YY.MM tag lands.
+  schedule:
+    - cron: '0 6 1,15 * *'
+  workflow_dispatch:
+    inputs:
+      coreboot_ref:
+        description: 'Coreboot git tag or commit SHA (leave blank for latest official YY.MM tag)'
+        required: false
+        default: ''
+      release_tag:
+        description: 'Release tag override (leave blank to derive v<coreboot_tag>)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: coreboot/coreboot-sdk:2026-09-27_97eb3c4d52
+      options: --user root
+    outputs:
+      release_tag: ${{ steps.meta.outputs.release_tag }}
+      coreboot_ref: ${{ steps.meta.outputs.coreboot_ref }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Ensure build prerequisites (liblzma-dev for iPXE)
+        run: |
+          if ! dpkg -s liblzma-dev >/dev/null 2>&1; then
+            apt-get update && apt-get install -y --no-install-recommends liblzma-dev
+          fi
+
+      - name: Resolve target Coreboot stable tag
+        id: meta
+        run: |
+          git config --global --add safe.directory "*"
+          REF="${{ github.event.inputs.coreboot_ref }}"
+          if [ -z "$REF" ]; then
+            REF="$(git ls-remote --tags https://github.com/coreboot/coreboot.git \
+              | grep -oE 'refs/tags/[0-9]{2}\.[0-9]{2}$' \
+              | sed 's#refs/tags/##' \
+              | sort -V \
+              | tail -n 1)"
+          fi
+          TAG="${{ github.event.inputs.release_tag }}"
+          if [ -z "$TAG" ]; then
+            TAG="v${REF}"
+          fi
+          echo "coreboot_ref=$REF" >> "$GITHUB_OUTPUT"
+          echo "release_tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Resolved Coreboot ref=$REF, Release tag=$TAG"
+
+      - name: Clone upstream Coreboot at target ref
+        run: |
+          git init coreboot
+          cd coreboot
+          git remote add origin https://github.com/coreboot/coreboot.git
+          git fetch --depth 1 origin "${{ steps.meta.outputs.coreboot_ref }}"
+          git checkout FETCH_HEAD
+          git submodule update --init --checkout --depth 1 \
+            3rdparty/intel-microcode \
+            3rdparty/libgfxinit \
+            3rdparty/libhwbase \
+            3rdparty/vboot
+
+      - name: Build pinned HTTPS iPXE EFI binary
+        env:
+          COREBOOT_DIR: ${{ github.workspace }}/coreboot
+          IPXE_OUT_DIR: ${{ github.workspace }}/ipxe-out
+        run: |
+          bash scripts/build_ipxe.sh
+
+      - name: Build & verify blob-free Supermicro X9SCM-F BIOS region (Coreboot + EDK2 + iPXE)
+        env:
+          ROOT_DIR: ${{ github.workspace }}
+          COREBOOT_DIR: ${{ github.workspace }}/coreboot
+          RELEASE_TAG: ${{ steps.meta.outputs.release_tag }}
+          OUT_DIR: ${{ github.workspace }}/release-out
+          IPXE_EFI_FILE: ${{ github.workspace }}/ipxe-out/ipxe-full.efi
+          CI_MODE: "1"
+        run: |
+          bash scripts/build.sh
+          cp -f patches/0001-edk2-x9scm-f-boot-secureboot-cbfs-ipxe.patch release-out/
+          cp -f configs/x9scm_f_uefi_defconfig configs/x9scm_f_uefi_ci_defconfig release-out/
+          (cd release-out && sha256sum *.bin *.patch *.defconfig 2>/dev/null || sha256sum *) > release-out/SHA256SUMS.txt
+
+      - name: Upload release assets artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: supermicro-x9scm-f-release-assets
+          path: release-out/*
+
+  publish:
+    needs: build
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Download release assets
+        uses: actions/download-artifact@v8
+        with:
+          name: supermicro-x9scm-f-release-assets
+          path: release-out
+
+      - name: Publish GitHub Release (blob-free BIOS region & supporting files)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REL_TAG: ${{ needs.build.outputs.release_tag }}
+          CB_REF: ${{ needs.build.outputs.coreboot_ref }}
+        run: |
+          if gh release view "$REL_TAG" >/dev/null 2>&1; then
+            echo "Release $REL_TAG already exists; skipping duplicate creation."
+            exit 0
+          fi
+
+          BIOS_BIN="release-out/supermicro-x9scm-f-coreboot-${REL_TAG}-bios-region.bin"
+          if [ ! -f "$BIOS_BIN" ]; then
+            echo "ERROR: Missing expected BIOS-region binary $BIOS_BIN" >&2
+            exit 1
+          fi
+          export SHA_BIOS="$(sha256sum "$BIOS_BIN" | awk '{print $1}')"
+
+          python3 - <<'PY' > release-notes.md
+          import os, textwrap
+          tag = os.environ["REL_TAG"]
+          ref = os.environ["CB_REF"]
+          sha_bios = os.environ["SHA_BIOS"]
+          print(textwrap.dedent(f"""\
+          ## Supermicro X9SCM-F — Coreboot + MrChromebox EDK2 + iPXE Release (`{tag}`)
+
+          Automated **blob-free** release tracking upstream Coreboot `{ref}`.
+          **Zero proprietary blobs** (`descriptor.bin`, `me.bin`, `gbe.bin`, `pci102b,0532.rom`) are bundled — extract legal blobs locally from your own board to build a full 8 MiB ROM via `scripts/build.sh`.
+
+          ### Release Artifact
+          | File | Size | SHA-256 |
+          |---|---:|---|
+          | `supermicro-x9scm-f-coreboot-{tag}-bios-region.bin` | `4,194,304` B (`4 MiB` `SI_BIOS`, `0x400000..0x7fffff`) | `{sha_bios}` |
+
+          ### Feature Parity Highlights
+          - **Platform & Virtualization:** ECC native raminit, `IPMI_KCS` (`ca2.0`, `wait_for_bmc=1`), `WPCM450 SOL` (`0x3e8`), `COM1` (`0x3f8`), `ALWAYS_ALLOW_ABOVE_4G_ALLOCATION=y`, `PCIEXP_SUPPORT_RESIZABLE_BARS=y` (`34`-bit / `16 GiB`), `PCIEXP_LANE_ERR_STAT_CLEAR=y`, `ENABLE_VMX=y`, `PCIEXP_ASPM=n`, `BOOTMEDIA_LOCK_NONE=y`, `SMMSTORE` (`256 KiB`), `TIMESTAMPS_ON_CONSOLE=y`, `NO_STAGE_CACHE=y`.
+          - **UEFI Payload & Network Boot:** MrChromebox EDK2 (`f248a68be`) with `Delete`-key USB Boot Menu + 30s idle-timeout `BdsSetConsoleMode(FALSE)` fix, GRUB `fwsetup` CF9 reset fix, Secure Boot (`Pkcs7VerifyDxe`/`RngDxe`/`Hash2DxeCrypto`), NVMe DXE, `UEFI Shell`, `PS2_SUPPORT`, `USE_LAPIC_TIMER` + `PcdFSBClock=100000000`, and pinned HTTPS CBFS `efi/ipxe.efi` (`7c39c04a537c`, `CbfsPayloadAssetsDxe`).
+
+          ### C204 PCH Safety Rule
+          - **NEVER** wipe or modify `FREG2` (`ME`) on Intel C204 PCH — always flash BIOS region only (`flashrom -p internal --ifd -i bios --noverify-all -w <image>`).
+          - Note: the blob-free CI `bios-region.bin` omits the proprietary Matrox `102b:0532` VGA Option ROM; extract your board's `pci102b,0532.rom` and rebuild locally for full Matrox G200eW GOP output.
+          """))
+          PY
+
+          gh release create "$REL_TAG" release-out/* \
+            --title "Supermicro X9SCM-F Coreboot + EDK2 + iPXE ${REL_TAG} (upstream Coreboot ${CB_REF})" \
+            --notes-file release-notes.md
