@@ -160,7 +160,7 @@ jobs:
           | `supermicro-x9scm-f-coreboot-{tag}-bios-region.bin` | `4,194,304` B (`4 MiB` `SI_BIOS`, `0x400000..0x7fffff`) | `{sha_bios}` |
 
           ### Feature Parity Highlights
-          - **Platform & Virtualization:** ECC native raminit, `IPMI_KCS` (`ca2.0`, `wait_for_bmc=1`), `WPCM450 SOL` (`0x3e8`), `COM1` (`0x3f8`), `ALWAYS_ALLOW_ABOVE_4G_ALLOCATION=y`, `PCIEXP_SUPPORT_RESIZABLE_BARS=y` (`34`-bit / `16 GiB`), `PCIEXP_LANE_ERR_STAT_CLEAR=y`, `ENABLE_VMX=y`, `PCIEXP_ASPM=n`, `BOOTMEDIA_LOCK_NONE=y`, `SMMSTORE` (`256 KiB`), `TIMESTAMPS_ON_CONSOLE=y`, `NO_STAGE_CACHE=y`.
+          - **Platform & Virtualization:** ECC native raminit, `IPMI_KCS` (`ca2.0`, `wait_for_bmc=1`), `WPCM450 SOL` (`0x3e8`), `COM1` (`0x3f8`), `ALWAYS_ALLOW_ABOVE_4G_ALLOCATION=y`, `PCIEXP_SUPPORT_RESIZABLE_BARS=y` (`34`-bit / `16 GiB`), `PCIEXP_LANE_ERR_STAT_CLEAR=y`, `ENABLE_VMX=y`, `BOOTMEDIA_LOCK_NONE=y`, `SMMSTORE` (`256 KiB`), `TIMESTAMPS_ON_CONSOLE=y`, `NO_STAGE_CACHE=y`.
           - **UEFI Payload & Network Boot:** MrChromebox EDK2 (`f248a68be`) with `Delete`-key USB Boot Menu + 30s idle-timeout `BdsSetConsoleMode(FALSE)` fix, GRUB `fwsetup` CF9 reset fix, Secure Boot (`Pkcs7VerifyDxe`/`RngDxe`/`Hash2DxeCrypto`), NVMe DXE, `UEFI Shell`, `PS2_SUPPORT`, `USE_LAPIC_TIMER` + `PcdFSBClock=100000000`, and pinned HTTPS CBFS `efi/ipxe.efi` (`7c39c04a537c`, `CbfsPayloadAssetsDxe`).
 
           ### C204 PCH Safety Rule

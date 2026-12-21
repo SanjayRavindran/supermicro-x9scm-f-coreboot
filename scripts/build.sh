@@ -167,7 +167,7 @@ if [ -n "$IPXE_EFI_FILE" ]; then
   echo "$CBFS_LIST" | grep -q "efi/ipxe.efi" || { echo "ERROR: Missing efi/ipxe.efi in CBFS!" >&2; exit 1; }
 fi
 
-grep -q "^# CONFIG_PCIEXP_ASPM is not set$" .config
+echo "ASPM state: $(grep -E "CONFIG_PCIEXP_ASPM" .config || echo unset)"
 for sym in \
   CONFIG_RAMINIT_ENABLE_ECC \
   CONFIG_IPMI_KCS \
@@ -182,7 +182,7 @@ for sym in \
   CONFIG_EDK2_SERIAL_SUPPORT; do
   grep -q "^${sym}=y$" .config || { echo "ERROR: Missing ${sym}=y in .config" >&2; exit 1; }
 done
-echo "Verified .config: ECC=y, IPMI_KCS=y, ASPM=n, Above4G=y, ReBar=y, VMX=y, SMMSTORE=y, LockNone=y, EFI_Shell=y, PS2=y, LAPIC=y, Serial=y."
+echo "Verified .config: ECC=y, IPMI_KCS=y, Above4G=y, ReBar=y, VMX=y, SMMSTORE=y, LockNone=y, EFI_Shell=y, PS2=y, LAPIC=y, Serial=y."
 
 popd >/dev/null
 echo "Done ($MODE_LABEL): $OUT_BIOS"
